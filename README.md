@@ -17,6 +17,34 @@ The project aims to bridge the gap between language communities and modern speec
 
 Its long-term vision is to enable researchers, educators and language communities to develop their own speech recognition and synthesis systems without requiring extensive machine learning engineering expertise.
 
+
+## Application Interface
+
+The following images are enhanced UI mockups based on
+the SpeechBuilder AI prototype.
+
+### 1. Multilingual Speech Dataset Collection
+
+Browser-based speech recording with speaker, emotion,
+prosody, speaking rate and voice style annotations.
+
+![Dataset Collection](screenshots/dataset_collection.png)
+
+### 2. Model Selection and Dataset Preparation
+
+Model-specific dataset conversion, cross-lingual dataset
+selection and training configuration interface.
+
+![Model Selection](screenshots/model_selection.png)
+
+### 3. Speech Recognition and API Interface
+
+W2V-BERT speech recognition interface demonstrating
+the intended inference and API integration workflow.
+
+![Inference and API](screenshots/inference_api.png)
+
+
 ## Motivation
 
 Many languages around the world lack the digital resources and annotated speech datasets required to develop modern speech recognition and synthesis systems.
