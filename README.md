@@ -306,7 +306,6 @@ Private recordings, personal speaker information and restricted datasets should 
 
 **Vidya Sagar**
 
-MSc Speech Technology — University of Groningen, Netherlands
 
 Background in Statistics, NLP, speech engineering and low-resource speech recognition research.
 
