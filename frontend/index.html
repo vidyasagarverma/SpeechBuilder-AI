@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Voice Dataset Builder</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #eef4ff, #f8fafc);
+      color: #111827;
+    }
+
+    .container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 980px;
+      background: white;
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      font-size: 21px;
+      font-weight: 800;
+      color: #2563eb;
+    }
+
+    .step {
+      color: #64748b;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    h1 { margin: 0 0 5px; font-size: 27px; }
+    h2 { margin-top: 0; }
+
+    p {
+      color: #64748b;
+      line-height: 1.45;
+      margin: 7px 0;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .two-column {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .choice {
+      border: 2px solid #e5e7eb;
+      border-radius: 18px;
+      padding: 22px;
+      cursor: pointer;
+      transition: 0.2s;
+      background: white;
+    }
+
+    .choice:hover,
+    .choice.active {
+      border-color: #2563eb;
+      background: #eff6ff;
+      transform: translateY(-2px);
+    }
+
+    .choice h3 {
+      margin: 0 0 8px;
+      font-size: 19px;
+    }
+
+    .choice p {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    label {
+      display: block;
+      margin-top: 12px;
+      margin-bottom: 7px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    select, input, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      font-size: 15px;
+      outline: none;
+      background: white;
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .language-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    .panel {
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 15px;
+      margin-top: 14px;
+    }
+
+    .compact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .stat {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 14px;
+      overflow: hidden;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 17px;
+      color: #2563eb;
+      margin-top: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .buttons,
+    .action-row {
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .record-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    button {
+      border: none;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .primary { background: #2563eb; color: white; }
+    .secondary { background: #e5e7eb; color: #111827; }
+    .record { background: #ef4444; color: white; }
+    .green { background: #16a34a; color: white; }
+
+    .icon-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      font-size: 20px;
+      background: #eef2ff;
+      color: #2563eb;
+      padding: 0;
+    }
+
+    .small {
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    .sample-list {
+      margin-top: 10px;
+      max-height: 125px;
+      overflow-y: auto;
+    }
+
+    .sample-item {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 9px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .tag {
+      display: inline-block;
+      background: #eef2ff;
+      color: #1e40af;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin: 3px 4px 3px 0;
+    }
+
+    .link-box {
+      background: #eef2ff;
+      color: #1e3a8a;
+      padding: 12px;
+      border-radius: 12px;
+      word-break: break-all;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    .training-box {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+
+    .progress {
+      height: 12px;
+      background: #e5e7eb;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .bar {
+      height: 100%;
+      width: 0%;
+      background: #2563eb;
+      transition: 0.3s;
+    }
+
+    .audio-player {
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .popup {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 10;
+    }
+
+    .popup.active { display: flex; }
+
+    .popup-card {
+      width: 100%;
+      max-width: 460px;
+      background: white;
+      padding: 24px;
+      border-radius: 18px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.2);
+    }
+
+    @media (max-width: 750px) {
+      .two-column,
+      .compact-grid,
+      .language-row,
+      .record-row,
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .container { align-items: flex-start; }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <div class="card">
+
+    <div class="top">
+      <div class="brand">AI Voice Dataset Builder</div>
+      <div class="step" id="stepText">Step 1 of 5</div>
+    </div>
+
+    <!-- PAGE 1 -->
+    <div class="page active" id="page1">
+      <h1>Select Application</h1>
+      <p>Choose what kind of voice AI system you want to build.</p>
+
+      <div class="two-column">
+        <div class="choice active" onclick="selectApplication(this, 'speech_to_text')">
+          <h3>Speech to Text</h3>
+          <p>Collect audio and text for ASR models like Whisper or Wav2Vec2.</p>
+        </div>
+
+        <div class="choice" onclick="selectApplication(this, 'text_to_speech')">
+          <h3>Text to Speech</h3>
+          <p>Collect clean voice data for TTS models like XTTS, VITS, Piper.</p>
+        </div>
+      </div>
+
+      <div class="choice" style="margin-top:16px;" onclick="selectApplication(this, 'speech_to_speech')">
+        <h3>Speech to Speech</h3>
+        <p>Collect speech data for translation, speech conversion, or voice transformation.</p>
+      </div>
+
+      <div class="buttons">
+        <span></span>
+        <button type="button" class="primary" onclick="nextPage()">Next</button>
+      </div>
+    </div>
+
+    <!-- PAGE 2 -->
+    <div class="page" id="page2">
+      <h1>Select or Add Language</h1>
+      <p>If this language already exists, data will be saved in the same language folder.</p>
+
+      <label>Language</label>
+      <div class="language-row">
+        <select id="languageSelect"></select>
+        <button type="button" class="secondary" onclick="showAddLanguage()">Add New</button>
+      </div>
+
+      <div id="addLanguageBox" style="display:none;">
+        <label>New Language</label>
+        <div class="language-row">
+          <input id="newLanguageInput" placeholder="Example: Angika">
+          <button type="button" class="green" onclick="addLanguage(event)">Save</button>
+        </div>
+      </div>
+
+      <label>Your Name / Speaker Name</label>
+      <input id="speakerName" placeholder="Example: Sahil">
+
+      <div class="panel">
+        <strong>Selected Application:</strong>
+        <p id="selectedAppText">Speech to Text</p>
+      </div>
+
+      <div class="buttons">
+        <button type="button" class="secondary" onclick="prevPage()">Back</button>
+        <button type="button" class="primary" onclick="createProject()">Create Project</button>
+      </div>
+    </div>
+
+    <!-- PAGE 3 -->
+    <div class="page" id="page3">
+      <h1>Collect Dataset</h1>
+      <p>Sentence comes from selected language text file. After saving, next unused sentence will appear.</p>
+
+      <div class="panel">
+        <label>
+          Sentence <span id="sentenceNumber">1</span>
+          <span class="small" id="sentenceIdText"></span>
+        </label>
+
+        <textarea id="textPrompt">Loading sentence...</textarea>
+
+        <div class="form-grid">
+          <div>
+            <label>Gender Tag</label>
+            <select id="genderTag">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Prosody / Emotion Tag</label>
+            <select id="prosodyTag">
+              <option value="neutral">Neutral</option>
+              <option value="happy">Happy</option>
+              <option value="sad">Sad</option>
+              <option value="angry">Angry</option>
+              <option value="laughing">Laughing</option>
+              <option value="storytelling">Storytelling</option>
+              <option value="formal">Formal</option>
+              <option value="excited">Excited</option>
+              <option value="calm">Calm</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Speed Tag</label>
+            <select id="speedTag">
+              <option value="normal_speed">Normal Speed</option>
+              <option value="slow">Slow</option>
+              <option value="fast">Fast</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Voice Style Tag</label>
+            <select id="voiceStyleTag">
+              <option value="natural">Natural</option>
+              <option value="news_reading">News Reading</option>
+              <option value="conversation">Conversation</option>
+              <option value="narration">Narration</option>
+              <option value="child_directed">Child Directed</option>
+              <option value="elderly_voice">Elderly Voice</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="record-row">
+          <button type="button" class="record" onclick="startRecording()">Start Recording</button>
+          <button type="button" class="secondary" onclick="stopRecording()">Stop Recording</button>
+          <button type="button" class="secondary" onclick="reRecord()">Re-record</button>
+          <button type="button" class="primary" onclick="saveCurrentSample(event)">Save & Next</button>
+        </div>
+
+        <audio id="audioPreview" class="audio-player" controls style="display:none;"></audio>
+
+        <p class="small" id="recordingStatus">Recording status: Not started</p>
+
+        <div class="action-row">
+          <button type="button" class="primary" onclick="saveAllSamples()">Save All & Normalize</button>
+
+          <button type="button" class="icon-btn" onclick="copyShareLink()" title="Share Project">
+            🔗
+          </button>
+
+          <button type="button" class="primary" onclick="goToModelPage()">Continue</button>
+        </div>
+      </div>
+
+      <div class="compact-grid">
+        <div class="stat">
+          Project
+          <strong id="projectIdText">-</strong>
+        </div>
+
+        <div class="stat">
+          Language
+          <strong id="languageText">-</strong>
+        </div>
+
+        <div class="stat">
+          Records
+          <strong id="sampleCount">0</strong>
+        </div>
+      </div>
+
+      <div class="panel">
+        <strong>Recorded Samples</strong>
+        <div class="sample-list" id="sampleList">
+          <p class="small">No records yet.</p>
+        </div>
+      </div>
+
+      <div class="buttons">
+        <button type="button" class="secondary" onclick="prevPage()">Back</button>
+      </div>
+    </div>
+
+    <!-- PAGE 4 -->
+    <div class="page" id="page4">
+      <h1>Model Selection</h1>
+      <p>Select a model based on your application. Dataset format will be prepared for that model.</p>
+
+      <div class="panel">
+        <label>Available Models</label>
+        <select id="modelSelect"></select>
+
+        <label>Conversion Scope</label>
+        <select id="conversionScope">
+          <option value="language">Only selected language</option>
+          <option value="script">Script wise</option>
+          <option value="language_family">Language family / branch wise</option>
+          <option value="all">All normal datasets</option>
+        </select>
+
+        <button type="button" class="secondary" onclick="convertDataset()">
+          Convert Dataset Format
+        </button>
+
+        <p class="small" id="convertStatus">Dataset not converted yet.</p>
+      </div>
+
+      <div class="training-box">
+        <strong>Training Parameters</strong>
+        <p class="small" id="parameterSummary">
+          Mode: Balanced | Epochs: 20 | Batch Size: 4 | LR: 0.0001 | GPU: 16GB
+        </p>
+
+        <button type="button" class="secondary" onclick="openParameterPopup()">Fix Parameters</button>
+      </div>
+
+      <div class="training-box">
+        <strong>Training Status</strong>
+        <div class="progress">
+          <div class="bar" id="trainingBar"></div>
+        </div>
+        <p class="small" id="trainingStatus">Training not started.</p>
+      </div>
+
+      <div class="buttons">
+        <button type="button" class="secondary" onclick="showPage(3)">Back</button>
+        <button type="button" class="primary" onclick="startTraining()">Train</button>
+      </div>
+    </div>
+
+    <!-- PAGE 5 -->
+    <div class="page" id="page5">
+      <h1>Inference & API</h1>
+      <p>Test your trained model and share the API endpoint.</p>
+
+      <div class="panel">
+        <label>Test Input</label>
+        <textarea id="testInput">भारत अनेक भाषाओं का देश है।</textarea>
+
+        <button type="button" class="primary" onclick="runInference()">Run Inference</button>
+
+        <div class="link-box" id="inferenceOutput">
+          Output will appear here.
+        </div>
+      </div>
+
+      <div class="panel">
+        <strong>API Endpoint</strong>
+        <div class="link-box" id="apiEndpoint">
+          API will be created after training.
+        </div>
+
+        <button type="button" class="secondary" onclick="copyApi()">Copy API</button>
+      </div>
+
+      <div class="buttons">
+        <button type="button" class="secondary" onclick="showPage(4)">Back</button>
+        <button type="button" class="primary" onclick="showPage(3)">Collect More Data</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PARAMETER POPUP -->
+<div class="popup" id="parameterPopup">
+  <div class="popup-card">
+    <h2>Training Parameters</h2>
+
+    <label>Training Mode</label>
+    <select id="trainingMode" onchange="applyPreset()">
+      <option value="fast">Fast</option>
+      <option value="balanced" selected>Balanced</option>
+      <option value="quality">Best Quality</option>
+      <option value="custom">Custom</option>
+    </select>
+
+    <label>Epochs</label>
+    <input id="epochs" type="number" value="20">
+
+    <label>Batch Size</label>
+    <input id="batchSize" type="number" value="4">
+
+    <label>Learning Rate</label>
+    <input id="learningRate" value="0.0001">
+
+    <label>GPU Memory</label>
+    <select id="gpuMemory">
+      <option>8GB</option>
+      <option selected>16GB</option>
+      <option>24GB</option>
+      <option>40GB+</option>
+    </select>
+
+    <div class="buttons">
+      <button type="button" class="secondary" onclick="closeParameterPopup()">Cancel</button>
+      <button type="button" class="primary" onclick="saveParameters()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_BASE = "http://127.0.0.1:8000";
+
+  let currentPage = Number(sessionStorage.getItem("currentPage")) || 1;
+  let selectedApplication = sessionStorage.getItem("selectedApplication") || "speech_to_text";
+  let totalSamples = Number(sessionStorage.getItem("totalSamples")) || 0;
+
+  let trainingProgress = 0;
+  let trainingTimer = null;
+
+  let sentenceIndex = Number(sessionStorage.getItem("sentenceIndex")) || 1;
+  let currentSentenceId = sessionStorage.getItem("currentSentenceId") || "";
+
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let recordedAudioBlob = null;
+
+  let recordedSamples = JSON.parse(sessionStorage.getItem("recordedSamples") || "[]");
+  let samplesSavedToMaster = sessionStorage.getItem("samplesSavedToMaster") === "true";
+
+  let project = JSON.parse(sessionStorage.getItem("project") || JSON.stringify({
+    id: "",
+    applicationType: "",
+    language: "",
+    speakerName: "",
+    shareLink: ""
+  }));
+
+  function saveState() {
+    sessionStorage.setItem("currentPage", currentPage);
+    sessionStorage.setItem("selectedApplication", selectedApplication);
+    sessionStorage.setItem("totalSamples", totalSamples);
+    sessionStorage.setItem("sentenceIndex", sentenceIndex);
+    sessionStorage.setItem("currentSentenceId", currentSentenceId);
+    sessionStorage.setItem("recordedSamples", JSON.stringify(recordedSamples));
+    sessionStorage.setItem("samplesSavedToMaster", samplesSavedToMaster);
+    sessionStorage.setItem("project", JSON.stringify(project));
+  }
+
+  function showPage(pageNumber) {
+    document.querySelectorAll(".page").forEach(page => {
+      page.classList.remove("active");
+    });
+
+    document.getElementById("page" + pageNumber).classList.add("active");
+    currentPage = pageNumber;
+
+    document.getElementById("stepText").innerText =
+      "Step " + currentPage + " of 5";
+
+    saveState();
+  }
+
+  function nextPage() {
+    showPage(currentPage + 1);
+  }
+
+  function prevPage() {
+    showPage(currentPage - 1);
+  }
+
+  function selectApplication(element, appType) {
+    document.querySelectorAll(".choice").forEach(choice => {
+      choice.classList.remove("active");
+    });
+
+    element.classList.add("active");
+    selectedApplication = appType;
+
+    document.getElementById("selectedAppText").innerText =
+      appType.replaceAll("_", " ");
+
+    saveState();
+  }
+
+  async function loadLanguages() {
+    const defaultLanguages = [
+      "Hindi",
+      "Magahi",
+      "Bhojpuri",
+      "Tamil",
+      "Malayalam",
+      "English"
+    ];
+
+    try {
+      const response = await fetch(`${API_BASE}/languages/`);
+
+      if (!response.ok) {
+        throw new Error("Language API failed");
+      }
+
+      const data = await response.json();
+
+      if (!data.languages || !Array.isArray(data.languages) || data.languages.length === 0) {
+        updateLanguageDropdown(defaultLanguages, project.language || "Hindi");
+        return;
+      }
+
+      updateLanguageDropdown(data.languages, project.language || data.languages[0]);
+
+    } catch (error) {
+      console.error("Language loading failed:", error);
+      updateLanguageDropdown(defaultLanguages, project.language || "Hindi");
+    }
+  }
+
+  function updateLanguageDropdown(languages, selectedLanguage = null) {
+    const select = document.getElementById("languageSelect");
+    select.innerHTML = "";
+
+    languages.forEach(language => {
+      const option = document.createElement("option");
+      option.value = language;
+      option.textContent = language;
+
+      if (language === selectedLanguage) {
+        option.selected = true;
+      }
+
+      select.appendChild(option);
+    });
+  }
+
+  function showAddLanguage() {
+    document.getElementById("addLanguageBox").style.display = "block";
+    document.getElementById("newLanguageInput").focus();
+  }
+
+  async function addLanguage(event) {
+    if (event) event.preventDefault();
+
+    const language = document.getElementById("newLanguageInput").value.trim();
+
+    if (!language) {
+      alert("Please enter language name.");
+      return;
+    }
+
+    try {
+      const response = await fetch(`${API_BASE}/languages/add`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ language: language })
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText);
+      }
+
+      const data = await response.json();
+      updateLanguageDropdown(data.languages, language);
+    } catch (error) {
+      alert("Backend error while saving language: " + error.message);
+      return;
+    }
+
+    document.getElementById("newLanguageInput").value = "";
+    document.getElementById("addLanguageBox").style.display = "none";
+
+    showPage(2);
+    saveState();
+  }
+
+  async function createProject() {
+    const language = document.getElementById("languageSelect").value;
+    const speakerName = document.getElementById("speakerName").value.trim();
+
+    if (!speakerName) {
+      alert("Please enter your name / speaker name.");
+      return;
+    }
+
+    project.applicationType = selectedApplication;
+    project.language = language;
+    project.speakerName = speakerName;
+
+    try {
+      const response = await fetch(`${API_BASE}/projects/create`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          application_type: selectedApplication,
+          language: language,
+          speaker_name: speakerName
+        })
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText);
+      }
+
+      const data = await response.json();
+
+      project.id = data.project.project_id;
+      project.shareLink =
+        window.location.href.split("?")[0] + "?language=" + encodeURIComponent(language);
+
+    } catch (error) {
+      alert("Backend error while creating project: " + error.message);
+      return;
+    }
+
+    document.getElementById("projectIdText").innerText = project.id;
+    document.getElementById("languageText").innerText = project.language;
+
+    currentSentenceId = "";
+    totalSamples = 0;
+    sentenceIndex = 1;
+    recordedSamples = [];
+    samplesSavedToMaster = false;
+
+    saveState();
+
+    showPage(3);
+    await getNextSentenceFromBackend();
+  }
+
+  async function getNextSentenceFromBackend() {
+    if (!project.language) {
+      document.getElementById("textPrompt").value =
+        "Please create project first. Language is missing.";
+      return;
+    }
+
+    document.getElementById("textPrompt").value = "Loading sentence...";
+    document.getElementById("sentenceIdText").innerText = "";
+
+    try {
+      const response = await fetch(
+        `${API_BASE}/sentences/next/${encodeURIComponent(project.language)}`
+      );
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText);
+      }
+
+      const data = await response.json();
+
+      currentSentenceId = data.sentence_id || "";
+      saveState();
+
+      if (data.sentence) {
+        document.getElementById("textPrompt").value = data.sentence;
+      } else if (data.text) {
+        document.getElementById("textPrompt").value = data.text;
+      } else {
+        throw new Error("No sentence returned from backend.");
+      }
+
+      document.getElementById("sentenceIdText").innerText =
+        currentSentenceId ? " | " + currentSentenceId : "";
+
+    } catch (error) {
+      console.error("Sentence loading error:", error);
+
+      currentSentenceId = "";
+      saveState();
+
+      document.getElementById("textPrompt").value =
+        "Backend error: sentence not loaded. Check /sentences/next API.";
+
+      document.getElementById("recordingStatus").innerText =
+        "Recording status: Sentence loading failed.";
+    }
+  }
+
+  async function startRecording() {
+    const text = document.getElementById("textPrompt").value.trim();
+
+    if (!text || text.startsWith("Backend error") || text.startsWith("Please create project")) {
+      alert("Sentence is not loaded correctly.");
+      return;
+    }
+
+    try {
+      audioChunks = [];
+      recordedAudioBlob = null;
+
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+      mediaRecorder = new MediaRecorder(stream);
+
+      mediaRecorder.ondataavailable = event => {
+        audioChunks.push(event.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        recordedAudioBlob = new Blob(audioChunks, { type: "audio/webm" });
+
+        const audioPreview = document.getElementById("audioPreview");
+        audioPreview.src = URL.createObjectURL(recordedAudioBlob);
+        audioPreview.style.display = "block";
+
+        document.getElementById("recordingStatus").innerText =
+          "Recording status: Recording completed and ready to save.";
+      };
+
+      mediaRecorder.start();
+
+      document.getElementById("recordingStatus").innerText =
+        "Recording status: Recording started.";
+    } catch (error) {
+      alert("Microphone permission failed. Use Chrome/Edge and allow microphone.");
+    }
+  }
+
+  function stopRecording() {
+    if (!mediaRecorder) {
+      alert("Please start recording first.");
+      return;
+    }
+
+    if (mediaRecorder.state === "recording") {
+      mediaRecorder.stop();
+      document.getElementById("recordingStatus").innerText =
+        "Recording status: Stopping recording...";
+    }
+  }
+
+  function reRecord() {
+    recordedAudioBlob = null;
+    audioChunks = [];
+
+    const audioPreview = document.getElementById("audioPreview");
+    audioPreview.src = "";
+    audioPreview.style.display = "none";
+
+    document.getElementById("recordingStatus").innerText =
+      "Recording status: Previous recording cleared. Start recording again.";
+  }
+
+  async function saveCurrentSample(event) {
+    if (event) event.preventDefault();
+
+    const text = document.getElementById("textPrompt").value.trim();
+
+    const genderTag = document.getElementById("genderTag").value;
+    const prosodyTag = document.getElementById("prosodyTag").value;
+    const speedTag = document.getElementById("speedTag").value;
+    const voiceStyleTag = document.getElementById("voiceStyleTag").value;
+
+    if (!project.id) {
+      alert("Please create project first.");
+      return;
+    }
+
+    if (!project.speakerName) {
+      alert("Speaker name is missing.");
+      return;
+    }
+
+    if (!currentSentenceId) {
+      alert("Sentence ID is missing. Please reload sentence.");
+      return;
+    }
+
+    if (!recordedAudioBlob) {
+      alert("Please record audio first.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("project_id", project.id);
+    formData.append("language", project.language);
+    formData.append("sentence_id", currentSentenceId);
+    formData.append("speaker_name", project.speakerName);
+    formData.append("gender_tag", genderTag);
+    formData.append("prosody_tag", prosodyTag);
+    formData.append("speed_tag", speedTag);
+    formData.append("voice_style_tag", voiceStyleTag);
+    formData.append("text", text);
+    formData.append("audio", recordedAudioBlob, "recording.webm");
+
+    try {
+      const response = await fetch(`${API_BASE}/samples/save`, {
+        method: "POST",
+        body: formData
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText);
+      }
+
+      const data = await response.json();
+
+      recordedSamples.push({
+        id: sentenceIndex,
+        sentenceId: currentSentenceId,
+        text: text,
+        language: project.language,
+        speaker: project.speakerName,
+        gender: genderTag,
+        prosody: prosodyTag,
+        speed: speedTag,
+        voiceStyle: voiceStyleTag,
+        audio: data.sample.audio_path
+      });
+    } catch (error) {
+      alert("Backend error while saving sample: " + error.message);
+      return;
+    }
+
+    totalSamples = recordedSamples.length;
+    document.getElementById("sampleCount").innerText = totalSamples;
+
+    updateRecordedList();
+
+    sentenceIndex++;
+    recordedAudioBlob = null;
+    audioChunks = [];
+
+    samplesSavedToMaster = false;
+
+    document.getElementById("sentenceNumber").innerText = sentenceIndex;
+
+    const audioPreview = document.getElementById("audioPreview");
+    audioPreview.src = "";
+    audioPreview.style.display = "none";
+
+    document.getElementById("recordingStatus").innerText =
+      "Recording status: Saved. Loading next sentence...";
+
+    currentSentenceId = "";
+    saveState();
+    showPage(3);
+
+    await getNextSentenceFromBackend();
+
+    document.getElementById("recordingStatus").innerText =
+      "Recording status: Ready for next sentence.";
+  }
+
+  function updateRecordedList() {
+    const list = document.getElementById("sampleList");
+    list.innerHTML = "";
+
+    if (recordedSamples.length === 0) {
+      list.innerHTML = '<p class="small">No records yet.</p>';
+      return;
+    }
+
+    recordedSamples.forEach(sample => {
+      const div = document.createElement("div");
+      div.className = "sample-item";
+
+      div.innerHTML = `
+        <strong>Record ${sample.id}</strong>
+        <span class="small"> | ${sample.sentenceId || ""}</span><br>
+        Speaker: ${sample.speaker}<br>
+        ${sample.text}<br>
+        <span class="tag">${sample.gender || "unknown"}</span>
+        <span class="tag">${sample.prosody || "neutral"}</span>
+        <span class="tag">${sample.speed || "normal_speed"}</span>
+        <span class="tag">${sample.voiceStyle || "natural"}</span><br>
+        <span class="small">${sample.audio}</span>
+      `;
+
+      list.appendChild(div);
+    });
+  }
+
+  async function saveAllSamples() {
+    if (!project.language) {
+      alert("Please create/select a project first.");
+      return;
+    }
+
+    document.getElementById("recordingStatus").innerText =
+      "Recording status: Cleaning text and converting audio to WAV. Please wait...";
+
+    try {
+      const response = await fetch(`${API_BASE}/datasets/normalize`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          language: project.language,
+          application_type: selectedApplication
+        })
+      });
+
+      const responseText = await response.text();
+
+      let data;
+      try {
+        data = JSON.parse(responseText);
+      } catch (error) {
+        throw new Error("Backend did not return valid JSON: " + responseText);
+      }
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Normalization failed.");
+      }
+
+      samplesSavedToMaster = true;
+      saveState();
+
+      document.getElementById("recordingStatus").innerText =
+        "Recording status: Dataset normalized successfully. Processed: " +
+        data.summary.processed_samples +
+        ", Skipped: " +
+        data.summary.skipped_samples;
+
+      alert(
+        "Dataset normalized successfully.\n\n" +
+        "Processed: " + data.summary.processed_samples + "\n" +
+        "Skipped: " + data.summary.skipped_samples + "\n\n" +
+        "Output folder:\n" + data.summary.output_dir
+      );
+
+    } catch (error) {
+      console.error("Normalization error:", error);
+
+      document.getElementById("recordingStatus").innerText =
+        "Recording status: Normalization failed.";
+
+      alert("Normalization failed: " + error.message);
+    }
+  }
+
+  function copyShareLink() {
+    if (!project.shareLink) {
+      alert("Please create project first.");
+      return;
+    }
+
+    navigator.clipboard.writeText(project.shareLink);
+    alert("Project share link copied.");
+  }
+
+  function goToModelPage() {
+    if (!project.language) {
+      alert("Please create project first.");
+      return;
+    }
+
+    if (!samplesSavedToMaster) {
+      alert("Please click Save All & Normalize before continuing.");
+      return;
+    }
+
+    loadModelsByApplication();
+    showPage(4);
+  }
+
+  function loadModelsByApplication() {
+    let models = [];
+
+    if (selectedApplication === "speech_to_text") {
+      models = ["Whisper", "Wav2Vec2", "W2V-BERT", "NeMo"];
+    }
+
+    if (selectedApplication === "text_to_speech") {
+      models = ["XTTS", "VITS", "Piper", "Coqui TTS"];
+    }
+
+    if (selectedApplication === "speech_to_speech") {
+      models = ["SeamlessM4T", "Voice Conversion Model"];
+    }
+
+    const select = document.getElementById("modelSelect");
+    select.innerHTML = "";
+
+    models.forEach(model => {
+      const option = document.createElement("option");
+      option.value = model;
+      option.textContent = model;
+      select.appendChild(option);
+    });
+  }
+
+  async function convertDataset() {
+    const model = document.getElementById("modelSelect").value;
+    const conversionScope = document.getElementById("conversionScope").value;
+
+    if (!project.language) {
+      alert("Project language missing. Please create project first.");
+      return;
+    }
+
+    if (!model) {
+      alert("Please select a model first.");
+      return;
+    }
+
+    document.getElementById("convertStatus").innerText =
+      "Converting normal dataset into " + model + " format. Please wait...";
+
+    try {
+      const response = await fetch(`${API_BASE}/datasets/convert-model`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          language: project.language,
+          application_type: selectedApplication,
+          model_name: model,
+          conversion_scope: conversionScope
+        })
+      });
+
+      const responseText = await response.text();
+
+      let data;
+      try {
+        data = JSON.parse(responseText);
+      } catch (error) {
+        throw new Error("Backend did not return valid JSON: " + responseText);
+      }
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Dataset conversion failed.");
+      }
+
+      document.getElementById("convertStatus").innerText =
+        "Dataset converted successfully. Train: " +
+        data.summary.train_count +
+        ", Valid: " +
+        data.summary.valid_count +
+        ", Test: " +
+        data.summary.test_count +
+        ". Output: " +
+        data.summary.output_dir;
+
+      alert(
+        "Dataset converted successfully.\n\n" +
+        "Model: " + data.summary.model_name + "\n" +
+        "Scope: " + data.summary.conversion_scope + "\n" +
+        "Train: " + data.summary.train_count + "\n" +
+        "Valid: " + data.summary.valid_count + "\n" +
+        "Test: " + data.summary.test_count + "\n\n" +
+        "Output folder:\n" + data.summary.output_dir
+      );
+
+    } catch (error) {
+      console.error("Dataset conversion error:", error);
+
+      document.getElementById("convertStatus").innerText =
+        "Dataset conversion failed: " + error.message;
+
+      alert("Dataset conversion failed: " + error.message);
+    }
+  }
+
+  function openParameterPopup() {
+    document.getElementById("parameterPopup").classList.add("active");
+  }
+
+  function closeParameterPopup() {
+    document.getElementById("parameterPopup").classList.remove("active");
+  }
+
+  function applyPreset() {
+    const mode = document.getElementById("trainingMode").value;
+
+    if (mode === "fast") {
+      document.getElementById("epochs").value = 5;
+      document.getElementById("batchSize").value = 8;
+      document.getElementById("learningRate").value = "0.0002";
+    }
+
+    if (mode === "balanced") {
+      document.getElementById("epochs").value = 20;
+      document.getElementById("batchSize").value = 4;
+      document.getElementById("learningRate").value = "0.0001";
+    }
+
+    if (mode === "quality") {
+      document.getElementById("epochs").value = 50;
+      document.getElementById("batchSize").value = 2;
+      document.getElementById("learningRate").value = "0.00005";
+    }
+  }
+
+  function saveParameters() {
+    const mode = document.getElementById("trainingMode").value;
+    const epochs = document.getElementById("epochs").value;
+    const batch = document.getElementById("batchSize").value;
+    const lr = document.getElementById("learningRate").value;
+    const gpu = document.getElementById("gpuMemory").value;
+
+    document.getElementById("parameterSummary").innerText =
+      "Mode: " + mode +
+      " | Epochs: " + epochs +
+      " | Batch Size: " + batch +
+      " | LR: " + lr +
+      " | GPU: " + gpu;
+
+    closeParameterPopup();
+  }
+
+  function startTraining() {
+    const model = document.getElementById("modelSelect").value;
+
+    if (!model) {
+      alert("Please select model first.");
+      return;
+    }
+
+    trainingProgress = 0;
+
+    document.getElementById("trainingStatus").innerText =
+      "Training started for " + model + "...";
+
+    document.getElementById("trainingBar").style.width = "0%";
+
+    if (trainingTimer) {
+      clearInterval(trainingTimer);
+    }
+
+    trainingTimer = setInterval(() => {
+      trainingProgress += 10;
+
+      document.getElementById("trainingBar").style.width =
+        trainingProgress + "%";
+
+      document.getElementById("trainingStatus").innerText =
+        "Training progress: " + trainingProgress + "%";
+
+      if (trainingProgress >= 100) {
+        clearInterval(trainingTimer);
+
+        document.getElementById("trainingStatus").innerText =
+          "Training completed. Moving to inference page...";
+
+        setTimeout(() => {
+          createApiEndpoint();
+          showPage(5);
+        }, 800);
+      }
+    }, 500);
+  }
+
+  function createApiEndpoint() {
+    const model = document.getElementById("modelSelect").value;
+
+    const api =
+      "http://127.0.0.1:8000/api/" +
+      project.language.toLowerCase() +
+      "_" +
+      model.toLowerCase().replaceAll(" ", "_") +
+      "_v1";
+
+    document.getElementById("apiEndpoint").innerText = api;
+  }
+
+  function runInference() {
+    const input = document.getElementById("testInput").value;
+
+    document.getElementById("inferenceOutput").innerText =
+      "Demo model output for input: " + input;
+  }
+
+  function copyApi() {
+    const api = document.getElementById("apiEndpoint").innerText;
+    navigator.clipboard.writeText(api);
+    alert("API copied.");
+  }
+
+  async function restoreUI() {
+    if (currentPage >= 3 && (!project || !project.id || !project.language)) {
+      currentPage = 1;
+      totalSamples = 0;
+      sentenceIndex = 1;
+      currentSentenceId = "";
+      recordedSamples = [];
+      samplesSavedToMaster = false;
+
+      project = {
+        id: "",
+        applicationType: "",
+        language: "",
+        speakerName: "",
+        shareLink: ""
+      };
+
+      saveState();
+    }
+
+    document.getElementById("projectIdText").innerText = project.id || "-";
+    document.getElementById("languageText").innerText = project.language || "-";
+    document.getElementById("sampleCount").innerText = totalSamples;
+    document.getElementById("sentenceNumber").innerText = sentenceIndex;
+
+    if (project.speakerName) {
+      document.getElementById("speakerName").value = project.speakerName;
+    }
+
+    if (currentSentenceId) {
+      document.getElementById("sentenceIdText").innerText = " | " + currentSentenceId;
+    } else {
+      document.getElementById("sentenceIdText").innerText = "";
+    }
+
+    updateRecordedList();
+
+    if (currentPage >= 4) {
+      loadModelsByApplication();
+    }
+
+    showPage(currentPage);
+
+    if (currentPage === 3 && project.language) {
+      await getNextSentenceFromBackend();
+    }
+  }
+
+  loadLanguages().then(() => {
+    restoreUI();
+  });
+</script>
+
+</body>
+</html>

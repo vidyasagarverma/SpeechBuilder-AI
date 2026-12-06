@@ -1,0 +1,64 @@
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+secrets.json
+
+# Speech datasets and recordings
+converted_datasets/*
+master_datasets/*
+normal_datasets/*
+storage/*
+
+# Trained models and checkpoints
+trained_models/*
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.bin
+
+# Runtime outputs
+jobs/*
+generated_apis/*
+*.log
+*.db
+*.sqlite
+*.sqlite3
+
+# Audio recordings
+*.wav
+*.mp3
+*.flac
+*.webm
+*.ogg
+
+# Preserve directory placeholders
+!.gitkeep
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+project_structure.txt
+
+backend_review.txt
